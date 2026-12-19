@@ -10,31 +10,96 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Orbitron:wght@400..900&family=Rubik:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
 </head>
 <body>
-
-<div>
-    <label>Move: </label>
-    <input type="text" id="move">
-    <button onclick="play()">play</button>
+<div class="header">
+    <span class="title">RPS - MDen</span>
+    <button>Add Moves</button>
 </div>
-<span>result: </span>
-<span id="result"></span>
+<div class="game">
+    <div class="player">
+        <span class="player_name">YOU</span>
+        <div class="move">
+            <div>
+                <button class="arrow" onclick="changeMove(-1)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" fill="currentColor" class="bi bi-arrow-left-short" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd" d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5"/>
+                    </svg>
+                </button>
+                <span class="icon" id="player-move-icon">&#129704</span>
+                <button class="arrow" onclick="changeMove(1)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" fill="currentColor" class="bi bi-arrow-right-short" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd" d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8"/>
+                    </svg>
+                </button>
+            </div>
+            <span id="player-move-name">Rock</span>
+            <span>Can beat:</span>
+            <div class="can-beat">
+
+            </div>
+        </div>
+        <button onclick="play()">Play!</button>
+    </div>
+    <div class="player">
+        <span class="player_name">CPU</span>
+        <span class="icon" id="cpu-move-icon">&#10068</span>
+        <span id="cpu-move-name">???</span>
+    </div>
+</div>
 
 <script>
+    let currentMove = 0;
+    let moves = [];
+    
     async function loadMoves() {
         const res = await fetch('/api/moves');
         if (!res.ok) throw new Error("Failed to load moves.");
 
-        const moves = await res.json();
-        console.log(moves);
+        moves = await res.json();
+        changeMove(0);
+    }
+
+    function changeMove(way) {
+        currentMove=(currentMove+way)%moves.length;
+        if (currentMove<0) {
+            currentMove = moves.length+currentMove;
+        }
+
+        document.getElementById('player-move-name').innerText = moves[currentMove]["name"];
+        document.getElementById('player-move-icon').innerHTML = moves[currentMove]["icon"];
+
+        changeBeatableMoves();
+    }
+    
+    function changeBeatableMoves() {
+        document.getElementsByClassName('can-beat').item(0).replaceChildren();
+
+        for (let i=1; i<=moves.length/2; i++) {
+            let container = document.createElement('div');
+            container.classList.add('beatable-move');
+
+            let index = currentMove-i;
+            if (index<0) index = moves.length+index;
+
+            let name = document.createElement("span");
+            name.classList.add('beatable-move-name');
+            name.innerText = moves[index]["name"]
+
+            let icon = document.createElement("span");
+            icon.classList.add('beatable-move-icon');
+            icon.innerHTML = moves[index]["icon"]
+
+            container.appendChild(name);
+            container.appendChild(icon);
+
+            document.getElementsByClassName('can-beat').item(0).appendChild(container);
+        }
     }
 
     async function play() {
-        let move = document.getElementById("move").value;
-        
         const res = await fetch('/api/play', {
             method: 'POST',
             headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({name: move})
+            body: JSON.stringify({move: currentMove})
         });
         
         if (!res.ok) {
@@ -43,10 +108,16 @@
         }
         
         const data = await res.json();
-        console.log(data);
         
-        document.getElementById("result").innerText = "your move - "+data.player+", cpu move - " + data.cpu+', result - '+data.outcome;
+        changeCPUMove(data.cpu);
     }
+    
+    function changeCPUMove(data) {
+        document.getElementById('cpu-move-name').innerText = data.name;
+        document.getElementById('cpu-move-icon').innerHTML = data.icon;
+    }
+
+    loadMoves();
 </script>
 </body>
 </html>
