@@ -1,0 +1,52 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>RPS - MDen</title>
+    <link href="css/output.css" rel="stylesheet">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Orbitron:wght@400..900&family=Rubik:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div>
+    <label>Move: </label>
+    <input type="text" id="move">
+    <button onclick="play()">play</button>
+</div>
+<span>result: </span>
+<span id="result"></span>
+
+<script>
+    async function loadMoves() {
+        const res = await fetch('/api/moves');
+        if (!res.ok) throw new Error("Failed to load moves.");
+
+        const moves = await res.json();
+        console.log(moves);
+    }
+
+    async function play() {
+        let move = document.getElementById("move").value;
+        
+        const res = await fetch('/api/play', {
+            method: 'POST',
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({name: move})
+        });
+        
+        if (!res.ok) {
+            throw new Error("Unknown move.");
+            return;
+        }
+        
+        const data = await res.json();
+        console.log(data);
+        
+        document.getElementById("result").innerText = "your move - "+data.player+", cpu move - " + data.cpu+', result - '+data.outcome;
+    }
+</script>
+</body>
+</html>
