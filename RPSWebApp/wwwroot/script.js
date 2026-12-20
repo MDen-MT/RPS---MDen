@@ -71,6 +71,8 @@ async function play() {
 
     const data = await res.json();
 
+    document.getElementsByClassName('outcome').item(0).innerText = data.outcome;
+
     changeCPUMove(data.cpuMove, data.cpuKey);
     await nextCPUMove();
 }

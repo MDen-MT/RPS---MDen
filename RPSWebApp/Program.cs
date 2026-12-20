@@ -97,14 +97,14 @@ app.MapPost("api/play", (PlayRequest req) =>
 
     int cpuMoveIndex = moves.FindIndex(m => m["name"] == cpuMove);
     
-    string outcome = "draw";
+    string outcome = "DRAW";
 
     if (playerMove != cpuMoveIndex)
     {
-        outcome = "win";
+        outcome = "WIN";
         for (int i = playerMove + 1; i <= playerMove + moves.Count / 2; i++)
         {
-            if (i % moves.Count == cpuMoveIndex) outcome = "lose";
+            if (i % moves.Count == cpuMoveIndex) outcome = "LOSE";
         }
     }
     
