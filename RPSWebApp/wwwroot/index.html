@@ -4,10 +4,12 @@
     <meta charset="UTF-8">
     <title>RPS - MDen</title>
     <link href="css/output.css" rel="stylesheet">
+    <script src="script.js" defer></script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Orbitron:wght@400..900&family=Rubik:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Orbitron:wght@400..900&family=Rubik:ital,wght@0,300..900;1,300..900&display=swap"
+          rel="stylesheet">
 </head>
 <body>
 <div class="header">
@@ -20,104 +22,43 @@
         <div class="move">
             <div>
                 <button class="arrow" onclick="changeMove(-1)">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" fill="currentColor" class="bi bi-arrow-left-short" viewBox="0 0 16 16">
-                        <path fill-rule="evenodd" d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5"/>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" fill="currentColor"
+                         class="bi bi-arrow-left-short" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd"
+                              d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5"
+                        />
                     </svg>
                 </button>
                 <span class="icon" id="player-move-icon">&#129704</span>
                 <button class="arrow" onclick="changeMove(1)">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" fill="currentColor" class="bi bi-arrow-right-short" viewBox="0 0 16 16">
-                        <path fill-rule="evenodd" d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8"/>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" fill="currentColor"
+                         class="bi bi-arrow-right-short" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd"
+                              d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8"
+                        />
                     </svg>
                 </button>
             </div>
             <span id="player-move-name">Rock</span>
             <span>Can beat:</span>
-            <div class="can-beat">
-
-            </div>
+            <div class="can-beat"></div>
         </div>
         <button onclick="play()">Play!</button>
     </div>
     <div class="player">
         <span class="player_name">CPU</span>
         <span class="icon" id="cpu-move-icon">&#10068</span>
+        <span class="info">Played move:</span>
         <span id="cpu-move-name">???</span>
+        <div id="played-move">
+            <span class="info">Current move in HMAC-SHA3-256:</span>
+            <span id="cpu-move-sha" class="sha">???</span>
+            <span class="info">Key:</span>
+            <span id="cpu-move-key" class="sha">???</span><br>
+        </div>
+        <span class="info">Next move in SHA3-256:</span>
+        <span id="cpu-move-sha-next" class="sha">???</span>
     </div>
 </div>
-
-<script>
-    let currentMove = 0;
-    let moves = [];
-    
-    async function loadMoves() {
-        const res = await fetch('/api/moves');
-        if (!res.ok) throw new Error("Failed to load moves.");
-
-        moves = await res.json();
-        changeMove(0);
-    }
-
-    function changeMove(way) {
-        currentMove=(currentMove+way)%moves.length;
-        if (currentMove<0) {
-            currentMove = moves.length+currentMove;
-        }
-
-        document.getElementById('player-move-name').innerText = moves[currentMove]["name"];
-        document.getElementById('player-move-icon').innerHTML = moves[currentMove]["icon"];
-
-        changeBeatableMoves();
-    }
-    
-    function changeBeatableMoves() {
-        document.getElementsByClassName('can-beat').item(0).replaceChildren();
-
-        for (let i=1; i<=moves.length/2; i++) {
-            let container = document.createElement('div');
-            container.classList.add('beatable-move');
-
-            let index = currentMove-i;
-            if (index<0) index = moves.length+index;
-
-            let name = document.createElement("span");
-            name.classList.add('beatable-move-name');
-            name.innerText = moves[index]["name"]
-
-            let icon = document.createElement("span");
-            icon.classList.add('beatable-move-icon');
-            icon.innerHTML = moves[index]["icon"]
-
-            container.appendChild(name);
-            container.appendChild(icon);
-
-            document.getElementsByClassName('can-beat').item(0).appendChild(container);
-        }
-    }
-
-    async function play() {
-        const res = await fetch('/api/play', {
-            method: 'POST',
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({move: currentMove})
-        });
-        
-        if (!res.ok) {
-            throw new Error("Unknown move.");
-            return;
-        }
-        
-        const data = await res.json();
-        
-        changeCPUMove(data.cpu);
-    }
-    
-    function changeCPUMove(data) {
-        document.getElementById('cpu-move-name').innerText = data.name;
-        document.getElementById('cpu-move-icon').innerHTML = data.icon;
-    }
-
-    loadMoves();
-</script>
 </body>
 </html>
