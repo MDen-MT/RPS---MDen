@@ -55,8 +55,15 @@ function changeBeatableMoves() {
 }
 
 async function nextCPUMove() {
-    const res = await fetch('/api/generateCPUMove');
-    if (!res.ok) throw new Error("Failed to load moves.");
+    const res = await fetch('/api/generateCPUMove', {
+        method: 'POST',
+        headers: {"Content-Type": "application/json"},
+    });
+    
+    if (!res.ok) {
+        throw new Error("Failed to load move.");
+        return;
+    }
     
     const data = await res.json();
     cpuMove = data;

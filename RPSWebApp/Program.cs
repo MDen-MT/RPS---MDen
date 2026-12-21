@@ -23,26 +23,6 @@ List<Dictionary<string, string>> moves =
     {
         ["name"] = "scissors",
         ["icon"] = "️&#9986;&#65039;"
-    },
-    new()
-    {
-        ["name"] = "fire",
-        ["icon"] = "️&#128293;"
-    },
-    new()
-    {
-        ["name"] = "water",
-        ["icon"] = "&#127754;"
-    },
-    new()
-    {
-        ["name"] = "earth",
-        ["icon"] = "&#127793;"
-    },
-    new()
-    {
-        ["name"] = "air",
-        ["icon"] = "&#127811;"
     }
 ];
 
@@ -50,7 +30,7 @@ Dictionary<string, List<string>> hmacHashes = new Dictionary<string, List<string
 
 app.MapGet("/api/moves", () => Results.Ok(moves));
 
-app.MapGet("/api/generateCPUMove", () =>
+app.MapPost("/api/generateCPUMove", () =>
 {
     var move = moves[Random.Shared.Next(moves.Count)];
     byte[] name = Encoding.UTF8.GetBytes(move["name"]);
