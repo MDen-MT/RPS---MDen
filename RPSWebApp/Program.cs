@@ -43,7 +43,7 @@ List<Dictionary<string, string>> moves =
     {
         ["name"] = "air",
         ["icon"] = "&#127811;"
-    },
+    }
 ];
 
 Dictionary<string, List<string>> hmacHashes = new Dictionary<string, List<string>>();

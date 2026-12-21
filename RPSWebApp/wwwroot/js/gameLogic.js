@@ -9,6 +9,7 @@ async function loadMoves() {
     moves = await res.json();
     changeMove(0);
     await nextCPUMove();
+    showMoveSet();
 }
 
 function changeMove(way) {
@@ -24,27 +25,32 @@ function changeMove(way) {
 }
 
 function changeBeatableMoves() {
-    document.getElementsByClassName('can-beat').item(0).replaceChildren();
+    document.getElementById('can-beat').replaceChildren();
 
     for (let i=1; i<=moves.length/2; i++) {
         let container = document.createElement('div');
-        container.classList.add('beatable-move');
+        container.classList.add('move-item');
 
+        let info = document.createElement('div');
+        info.classList.add('move-item-info');
+        
         let index = currentMove-i;
         if (index<0) index = moves.length+index;
 
-        let name = document.createElement("span");
-        name.classList.add('beatable-move-name');
-        name.innerText = moves[index]["name"]
-
         let icon = document.createElement("span");
-        icon.classList.add('beatable-move-icon');
-        icon.innerHTML = moves[index]["icon"]
+        icon.classList.add('move-item-icon');
+        icon.innerHTML = moves[index]["icon"];
 
-        container.appendChild(name);
-        container.appendChild(icon);
+        let name = document.createElement("span");
+        name.classList.add('move-item-name');
+        name.innerText = moves[index]["name"];
 
-        document.getElementsByClassName('can-beat').item(0).appendChild(container);
+        info.appendChild(icon);
+        info.appendChild(name);
+
+        container.appendChild(info);
+        
+        document.getElementById('can-beat').appendChild(container);
     }
 }
 
