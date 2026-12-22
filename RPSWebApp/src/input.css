@@ -115,6 +115,11 @@
         outline: none;
         color: #FF5722;
     }
+
+    .move-item-icon:focus {
+        outline: none;
+        color: #FF5722;
+    }
     
     .item-controls {
         display: flex;

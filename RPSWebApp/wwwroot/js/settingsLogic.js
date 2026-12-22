@@ -37,14 +37,19 @@ function showMoveSet() {
         let info = document.createElement('div');
         info.classList.add('move-item-info');
 
-        let icon = document.createElement("span");
+        let icon = document.createElement("input");
         icon.classList.add('move-item-icon');
-        icon.innerHTML = move["icon"];
+        icon.setAttribute('name', 'move_icon');
+        icon.setAttribute('size', '1');
+        let emoji = move["icon"].replace(/&#(\d+);/g, (_, code) =>
+            String.fromCodePoint(Number(code))
+        );
+        icon.value = emoji;
 
         let name = document.createElement("input");
         name.classList.add('move-item-name');
-        name.setAttribute('name', 'move_name')
-        name.setAttribute('size', '10')
+        name.setAttribute('name', 'move_name');
+        name.setAttribute('size', '10');
         name.value = move['name'];
 
         info.appendChild(icon);
@@ -262,6 +267,15 @@ document.addEventListener('change', (event) => {
         element.value = name;
         renameMove(name, index);
     }
+    if (element.matches('.move-item-icon')) {
+        let moveItem = element.parentElement.parentElement;
+        let index = Array.from(settingsMoveList.children).indexOf(moveItem);
+        let emoji = element.value.replace(/&#(\d+);/g, (_, code) =>
+            String.fromCodePoint(Number(code))
+        );
+        element.value = emoji;
+        changeMoveIcon(emoji, index);
+    }
 })
 
 async function renameMove(name, index) {
@@ -277,6 +291,21 @@ async function renameMove(name, index) {
     }
 
     moves[index]["name"] = name;
+}
+
+async function changeMoveIcon(icon, index) {
+    const res = await fetch('/api/moves/changeMoveIcon', {
+        method: 'POST',
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({icon: icon, index: index}),
+    });
+
+    if (!res.ok) {
+        throw new Error("Failed to remove move.");
+        return;
+    }
+
+    moves[index]["icon"] = icon;
 }
 
 function updateSettingsMoveList() {

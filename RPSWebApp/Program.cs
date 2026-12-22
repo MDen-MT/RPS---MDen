@@ -70,8 +70,6 @@ app.MapPost("/api/moves/addMove", () =>
     }
 
     var validMoves = presetMoves.Except(moves).ToList();
-    Console.WriteLine(moves.First());
-    Console.WriteLine(moves.Last());
     Dictionary<string, string> randomMove;
     if (validMoves.Any())
     {
@@ -112,6 +110,12 @@ app.MapPost("/api/moves/renameMove", (RenameMove req) =>
     return Results.Ok();
 });
 
+app.MapPost("/api/moves/changeMoveIcon", (ChangeMoveIcon req) =>
+{
+    moves[req.Index]["icon"] = req.Icon;
+    return Results.Ok();
+});
+
 app.MapPost("api/play", (PlayRequest req) =>
 {
     int playerMove = req.PlayerMove;
@@ -146,6 +150,7 @@ record RemoveMove(string Move);
 record ChangeMovePosition(string Move, int Position);
 
 record RenameMove(string Name, int Index);
+record ChangeMoveIcon(string Icon, int Index);
 
 record PlayRequest(int PlayerMove, string CPUMove);
 
