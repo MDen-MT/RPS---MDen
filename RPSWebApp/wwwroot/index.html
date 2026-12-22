@@ -21,9 +21,9 @@
     <div class="player">
         <span class="player_name">YOU</span>
         <div class="move">
-            <div>
+            <div class="move-selection">
                 <button class="arrow" onclick="changeMove(-1)">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" fill="currentColor"
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor"
                          class="bi bi-arrow-left-short" viewBox="0 0 16 16">
                         <path fill-rule="evenodd"
                               d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5"
@@ -32,7 +32,7 @@
                 </button>
                 <span class="icon" id="player-move-icon">&#129704</span>
                 <button class="arrow" onclick="changeMove(1)">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" fill="currentColor"
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor"
                          class="bi bi-arrow-right-short" viewBox="0 0 16 16">
                         <path fill-rule="evenodd"
                               d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8"
@@ -53,17 +53,23 @@
         <span class="info">Played move:</span>
         <span id="cpu-move-name">???</span>
         <div id="played-move">
-            <span class="info">Played move in HMAC-SHA3-256:</span>
-            <span id="cpu-move-sha" class="sha">???</span>
+                <span class="info">Played move in HMAC-SHA3-256:</span>
+            <div class="scrollable-text">
+                <span id="cpu-move-sha" class="sha">???</span>
+            </div>
             <span class="info">Key:</span>
-            <span id="cpu-move-key" class="sha">???</span><br>
+            <div class="scrollable-text">
+                <span id="cpu-move-key" class="sha">???</span>
+            </div>
         </div>
         <span class="info">Next move in SHA3-256:</span>
-        <span id="cpu-move-sha-next" class="sha">???</span>
+        <div class="scrollable-text">
+            <span id="cpu-move-sha-next" class="sha">???</span>
+        </div>
     </div>
 </div>
 <div class="settings">
-    <div class="player">
+    <div class="settings-window">
         <span>Current Move Set</span>
         <div class="move-list" id="setting-move-list"></div>
         <button onclick="addMove()">Add Move</button>

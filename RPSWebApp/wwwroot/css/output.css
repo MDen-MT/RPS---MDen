@@ -178,9 +178,6 @@
       max-width: 96rem;
     }
   }
-  .contents {
-    display: contents;
-  }
   .flex {
     display: flex;
   }
@@ -221,6 +218,7 @@
     text-align: center;
     box-shadow: 0 5px 5px #13161a;
     background-color: #1a1e24;
+    margin: 0 8px;
   }
   .player {
     display: flex;
@@ -229,26 +227,50 @@
     font-size: 3rem;
     box-shadow: 0 5px 5px #13161a;
     min-width: 35%;
+    width: min-content;
     background-color: #1a1e24;
     padding: 16px;
     height: calc(100vh - 96px);
+  }
+  @media (max-width: 1300px) {
+    .player {
+      font-size: 2rem;
+      height: 600px;
+    }
   }
   .move {
     display: flex;
     flex-direction: column;
     align-items: center;
   }
+  .move-selection {
+    display: flex;
+    align-items: center;
+  }
   .icon {
     font-size: 15rem;
   }
   .arrow {
-    font-size: 5rem;
+    width: 160px;
+    height: 160px;
+  }
+  @media (max-width: 1750px) {
+    .icon {
+      font-size: 5rem;
+    }
+    .arrow {
+      width: 100px;
+      height: 100px;
+    }
   }
   .move-list {
     overflow: auto;
     width: 80%;
     background-color: #181c20;
     box-shadow: inset 0 5px 5px #13161a;
+  }
+  #setting-move-list {
+    width: auto;
   }
   .move-item {
     background-color: #13161a;
@@ -263,19 +285,41 @@
     color: #76ABAE;
     font-size: 1.25rem;
   }
-  .sha {
+  .scrollable-text {
+    max-width: 90%;
+    overflow: auto;
+    padding: 8px 4px;
+    box-shadow: inset 0 5px 5px #13161a;
     font-size: 1rem;
+  }
+  .sha {
+    padding: 8px;
+    background: #13161a;
   }
   #played-move {
     display: none;
     flex-direction: column;
     align-items: center;
+    padding-bottom: 16px;
+    width: stretch;
   }
   .settings {
     display: none;
     width: 100%;
     height: -webkit-fill-available;
     justify-content: center;
+  }
+  .settings-window {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 3rem;
+    box-shadow: 0 5px 5px #13161a;
+    min-width: 35%;
+    width: min-content;
+    background-color: #1a1e24;
+    padding: 16px;
+    height: calc(100vh - 96px);
   }
   .move-item-info {
     display: flex;
