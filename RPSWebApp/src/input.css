@@ -113,6 +113,27 @@
         align-items: center;
     }
     
+    .bi-grip-vertical:hover {
+        fill: #FF5722;
+        cursor: grab;
+    }
+    
+    .active {
+        z-index: 1;
+        cursor: grabbing !important;
+    }
+
+    .active .bi-grip-vertical {
+        fill: #FF5722;
+        cursor: grabbing;
+    }
+
+    .active .bi-grip-vertical:hover {
+        fill: #FF5722;
+        cursor: grabbing;
+    }
+    
+    
     button:hover {
         color: #FF5722;
         cursor: pointer;

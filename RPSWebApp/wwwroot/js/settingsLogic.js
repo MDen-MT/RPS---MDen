@@ -21,6 +21,7 @@ function toggleSettingMenu() {
         document.getElementsByClassName("game").item(0).style.display = "none";
         document.getElementsByClassName("settings").item(0).style.display = "flex";
         document.getElementById("settings-button").innerText = "Return to the Game";
+        updateSettingsMoveList();
         showingSettings = !showingSettings;
     }
 }
@@ -82,7 +83,7 @@ function showMoveSet() {
 }
 
 let selectedMoveItem;
-let originalPosition;
+let position;
 let offsetY = 0;
 let clientY;
 
@@ -93,9 +94,9 @@ function startDragging(element) {
     if (selectedMoveItem !== element.parentElement.parentElement) {
         settingsMoveList.style.userSelect = 'none';
         selectedMoveItem = element.parentElement.parentElement;
-        selectedMoveItem.style.zIndex = 1;
+        selectedMoveItem.classList.add('active');
         offsetY = selectedMoveItem.getBoundingClientRect().top;
-        originalPosition = Math.ceil((selectedMoveItem.offsetTop - settingsMoveListTop - 4) / 76);
+        position = Math.ceil((selectedMoveItem.offsetTop - settingsMoveListTop - 4) / 76);
     }
 }
 
@@ -103,18 +104,6 @@ document.querySelector('.settings').addEventListener("mousemove", (event) => {
     if (selectedMoveItem !== undefined) {
         clientY = event.clientY;
         dragMoveItem();
-    }
-})
-
-window.addEventListener("mouseup", (event) => {
-    if (selectedMoveItem !== undefined) {
-
-        selectedMoveItem.style.top = 0;
-        selectedMoveItem.style.zIndex = '';
-        selectedMoveItem = undefined;
-        settingsMoveList.style.userSelect = '';
-        mouseAt = "middle";
-        setRunning(false);
     }
 })
 
@@ -151,16 +140,44 @@ function dragMoveItem() {
             coordsInside = (settingsMoveListLength - 1) * 76;
         }
         let overlap = Math.ceil((coordsInside - 38) / 76);
-        if (overlap !== originalPosition) {
-            if (originalPosition < overlap) overlap++;
+        if (overlap !== position) {
+            if (position < overlap) overlap++;
             settingsMoveList.insertBefore(selectedMoveItem, settingsMoveList.children[overlap]);
             selectedMoveItem.style.top = 0;
             if (mouseAt === "top" && selectedMoveItem.getBoundingClientRect().top - settingsMoveListTop < 0) settingsMoveList.scrollBy(0, -76);
             offsetY = selectedMoveItem.getBoundingClientRect().top;
-            originalPosition = overlap;
+            position = overlap;
             selectedMoveItem.style.top = clientY - offsetY - 38 + 'px';
         }
     }
+}
+
+window.addEventListener("mouseup", (event) => {
+    if (selectedMoveItem !== undefined) {
+        changeMovePosition(selectedMoveItem, position);
+        selectedMoveItem.style.top = 0;
+        selectedMoveItem.classList.remove('active');
+        selectedMoveItem = undefined;
+        settingsMoveList.style.userSelect = '';
+        mouseAt = "middle";
+        setRunning(false);
+    }
+})
+
+async function changeMovePosition(move, position) {
+    let name = move.querySelector(".move-item-name").innerText
+    const res = await fetch('/api/moves/changeMovePosition', {
+        method: 'POST',
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({move: name, position: position}),
+    });
+
+    if (!res.ok) {
+        throw new Error("Failed to change position of a move.");
+        return;
+    }
+    
+    loadMoves();
 }
 
 function setRunning(shouldRun) {
@@ -216,7 +233,6 @@ async function removeMove(button) {
     } else {
         let move = button.parentElement.parentElement;
         let name = move.querySelector(".move-item-name").innerText
-        console.log("move", move);
         const res = await fetch('/api/moves/removeMove', {
             method: 'POST',
             headers: {"Content-Type": "application/json"},

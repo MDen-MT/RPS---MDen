@@ -37,7 +37,7 @@ app.MapPost("/api/moves/generateCPUMove", () =>
 {
     var move = moves[Random.Shared.Next(moves.Count)];
     byte[] name = Encoding.UTF8.GetBytes(move["name"]);
-    
+
     byte[] key = RandomNumberGenerator.GetBytes(32);
     string hexKey = Convert.ToHexString(key);
 
@@ -47,9 +47,9 @@ app.MapPost("/api/moves/generateCPUMove", () =>
     var data = new List<string>();
     data.Add(move["name"]);
     data.Add(hexKey);
-    
+
     hmacHashes[hexHash] = data;
-    
+
     return Results.Ok(hexHash);
 });
 
@@ -81,9 +81,9 @@ app.MapPost("/api/moves/addMove", () =>
     {
         randomMove = presetMoves[Random.Shared.Next(presetMoves.Count)];
     }
-    
+
     moves.Add(randomMove);
-    
+
     return Results.Ok(randomMove);
 });
 
@@ -95,6 +95,17 @@ app.MapPost("/api/moves/removeMove", (RemoveMove req) =>
     return Results.Ok();
 });
 
+app.MapPost("/api/moves/changeMovePosition", (ChangeMovePosition req) =>
+{
+    string moveName = req.Move;
+    if (!moves.Any(m => m["name"] == moveName)) return Results.BadRequest();
+    var move = moves.First(m => m["name"] == moveName);
+    var copy = new Dictionary<string, string>(move);
+    moves.Remove(move);
+    moves.Insert(req.Position, copy);
+    return Results.Ok();
+});
+
 app.MapPost("api/play", (PlayRequest req) =>
 {
     int playerMove = req.PlayerMove;
@@ -103,11 +114,11 @@ app.MapPost("api/play", (PlayRequest req) =>
     string cpuHash = req.CPUMove;
     string cpuMove = hmacHashes[cpuHash][0];
     string cpuKey = hmacHashes[cpuHash][1];
-    
+
     hmacHashes.Remove(cpuHash);
 
     int cpuMoveIndex = moves.FindIndex(m => m["name"] == cpuMove);
-    
+
     string outcome = "DRAW";
 
     if (playerMove != cpuMoveIndex)
@@ -118,12 +129,16 @@ app.MapPost("api/play", (PlayRequest req) =>
             if (i % moves.Count == cpuMoveIndex) outcome = "LOSE";
         }
     }
-    
+
     return Results.Ok(new { outcome, cpuMove = moves[cpuMoveIndex], cpuKey });
 });
 
 app.Run();
 
 record RemoveMove(string Move);
+
+record ChangeMovePosition(string Move, int Position);
+
 record PlayRequest(int PlayerMove, string CPUMove);
+
 record RemoveCPUMove(string Move);
