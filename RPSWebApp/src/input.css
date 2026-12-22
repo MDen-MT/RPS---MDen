@@ -107,6 +107,15 @@
         justify-content: center;
     }
     
+    .move-item-info {
+        display: flex;
+    }
+
+    .move-item-name:focus {
+        outline: none;
+        color: #FF5722;
+    }
+    
     .item-controls {
         display: flex;
         flex-direction: row;

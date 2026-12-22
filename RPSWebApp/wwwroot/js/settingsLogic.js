@@ -10,8 +10,9 @@ function toggleSettingMenu() {
         if (moves.length % 2 !== 1) {
             alert("Can't have even count of moves.\nAdd or remove move.");
         } else {
+            loadMoves()
             changeBeatableMoves();
-
+            
             document.getElementsByClassName("game").item(0).style.display = "flex";
             document.getElementsByClassName("settings").item(0).style.display = "none";
             document.getElementById("settings-button").innerText = "Add Moves";
@@ -32,7 +33,6 @@ function showMoveSet() {
     for (let move of moves) {
         let moveItem = document.createElement('div');
         moveItem.classList.add('move-item');
-        moveItem.id = moves.indexOf(move);
 
         let info = document.createElement('div');
         info.classList.add('move-item-info');
@@ -41,9 +41,11 @@ function showMoveSet() {
         icon.classList.add('move-item-icon');
         icon.innerHTML = move["icon"];
 
-        let name = document.createElement("span");
+        let name = document.createElement("input");
         name.classList.add('move-item-name');
-        name.innerText = move["name"];
+        name.setAttribute('name', 'move_name')
+        name.setAttribute('size', '10')
+        name.value = move['name'];
 
         info.appendChild(icon);
         info.appendChild(name);
@@ -165,7 +167,7 @@ window.addEventListener("mouseup", (event) => {
 })
 
 async function changeMovePosition(move, position) {
-    let name = move.querySelector(".move-item-name").innerText
+    let name = move.querySelector(".move-item-name").value
     const res = await fetch('/api/moves/changeMovePosition', {
         method: 'POST',
         headers: {"Content-Type": "application/json"},
@@ -232,7 +234,7 @@ async function removeMove(button) {
         alert("Can't have less than 3 moves!");
     } else {
         let move = button.parentElement.parentElement;
-        let name = move.querySelector(".move-item-name").innerText
+        let name = move.querySelector(".move-item-name").value;
         const res = await fetch('/api/moves/removeMove', {
             method: 'POST',
             headers: {"Content-Type": "application/json"},
@@ -249,6 +251,32 @@ async function removeMove(button) {
 
         showMoveSet();
     }
+}
+
+document.addEventListener('change', (event) => {
+    let element = event.target;
+    if (element.matches('.move-item-name')) {
+        let moveItem = element.parentElement.parentElement;
+        let index = Array.from(settingsMoveList.children).indexOf(moveItem);
+        let name = element.value.toLowerCase();
+        element.value = name;
+        renameMove(name, index);
+    }
+})
+
+async function renameMove(name, index) {
+    const res = await fetch('/api/moves/renameMove', {
+        method: 'POST',
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({name: name, index: index}),
+    });
+
+    if (!res.ok) {
+        throw new Error("Failed to remove move.");
+        return;
+    }
+
+    moves[index]["name"] = name;
 }
 
 function updateSettingsMoveList() {

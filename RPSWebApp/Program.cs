@@ -106,6 +106,12 @@ app.MapPost("/api/moves/changeMovePosition", (ChangeMovePosition req) =>
     return Results.Ok();
 });
 
+app.MapPost("/api/moves/renameMove", (RenameMove req) =>
+{
+    moves[req.Index]["name"] = req.Name;
+    return Results.Ok();
+});
+
 app.MapPost("api/play", (PlayRequest req) =>
 {
     int playerMove = req.PlayerMove;
@@ -138,6 +144,8 @@ app.Run();
 record RemoveMove(string Move);
 
 record ChangeMovePosition(string Move, int Position);
+
+record RenameMove(string Name, int Index);
 
 record PlayRequest(int PlayerMove, string CPUMove);
 
