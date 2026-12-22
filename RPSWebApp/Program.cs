@@ -1,11 +1,14 @@
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
+
+List<Dictionary<string, string>>? presetMoves = null;
 
 List<Dictionary<string, string>> moves =
 [
@@ -30,7 +33,7 @@ Dictionary<string, List<string>> hmacHashes = new Dictionary<string, List<string
 
 app.MapGet("/api/moves", () => Results.Ok(moves));
 
-app.MapPost("/api/generateCPUMove", () =>
+app.MapPost("/api/moves/generateCPUMove", () =>
 {
     var move = moves[Random.Shared.Next(moves.Count)];
     byte[] name = Encoding.UTF8.GetBytes(move["name"]);
@@ -50,7 +53,7 @@ app.MapPost("/api/generateCPUMove", () =>
     return Results.Ok(hexHash);
 });
 
-app.MapPost("/api/removeCPUMove", (RemoveCPUMove req) =>
+app.MapPost("/api/moves/removeCPUMove", (RemoveCPUMove req) =>
 {
     string move = req.Move;
     if (!hmacHashes.Keys.Contains(move)) return Results.BadRequest();
@@ -58,10 +61,28 @@ app.MapPost("/api/removeCPUMove", (RemoveCPUMove req) =>
     return Results.Ok();
 });
 
-app.MapPost("/api/moves", (AddMoveRequest req) =>
+app.MapPost("/api/moves/addMove", () =>
 {
-    // moves.Add(req.Name);
-    // return Results.Created($"/api/moves/{req.Name}", req.Name);
+    if (presetMoves == null)
+    {
+        string jsonString = File.ReadAllText("src/moves.json");
+        presetMoves = JsonSerializer.Deserialize<List<Dictionary<string, string>>>(jsonString);
+    }
+
+    var validMoves = presetMoves.Except(moves).ToList();
+    Dictionary<string, string> randomMove;
+    if (validMoves.Any())
+    {
+        randomMove = validMoves[Random.Shared.Next(validMoves.Count)];
+    }
+    else
+    {
+        randomMove = presetMoves[Random.Shared.Next(presetMoves.Count)];
+    }
+    
+    moves.Add(randomMove);
+    
+    return Results.Ok(randomMove);
 });
 
 app.MapPost("api/play", (PlayRequest req) =>
@@ -93,6 +114,5 @@ app.MapPost("api/play", (PlayRequest req) =>
 
 app.Run();
 
-record AddMoveRequest(string Name);
 record PlayRequest(int PlayerMove, string CPUMove);
 record RemoveCPUMove(string Move);

@@ -7,6 +7,8 @@ let settingsMoveListBottom = settingsMoveList.getBoundingClientRect().bottom;
 
 function toggleSettingMenu() {
     if (showingSettings) {
+        changeBeatableMoves();
+        
         document.getElementsByClassName("game").item(0).style.display = "flex";
         document.getElementsByClassName("settings").item(0).style.display = "none";
         document.getElementById("settings-button").innerText = "Add Moves";
@@ -44,6 +46,10 @@ function showMoveSet() {
 
         moveItem.appendChild(info);
 
+
+        let itemControls = document.createElement('div');
+        itemControls.classList.add('item-controls');
+        
         let grip = document.createElementNS("http://www.w3.org/2000/svg", "svg");
         grip.setAttribute('width', '32');
         grip.setAttribute('height', '32');
@@ -56,11 +62,15 @@ function showMoveSet() {
         path.setAttribute("d", "M7 2a1 1 0 1 1-2 0 1 1 0 0 1 2 0m3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0M7 5a1 1 0 1 1-2 0 1 1 0 0 1 2 0m3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0M7 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0m3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0m-3 3a1 1 0 1 1-2 0 1 1 0 0 1 2 0m3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0m-3 3a1 1 0 1 1-2 0 1 1 0 0 1 2 0m3 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0");
 
         grip.appendChild(path);
-        moveItem.appendChild(grip);
+        itemControls.appendChild(grip);
+
+        moveItem.appendChild(itemControls);
 
         settingsMoveList.appendChild(moveItem);
     }
 
+    settingsMoveListTop = settingsMoveList.getBoundingClientRect().top;
+    settingsMoveListBottom = settingsMoveList.getBoundingClientRect().bottom;
     settingsMoveListLength = settingsMoveList.children.length;
 }
 
@@ -73,9 +83,9 @@ let mouseAt = "middle";
 let timer = null;
 
 function startDragging(element) {
-    if (selectedMoveItem !== element.parentElement) {
+    if (selectedMoveItem !== element.parentElement.parentElement) {
         settingsMoveList.style.userSelect = 'none';
-        selectedMoveItem = element.parentElement;
+        selectedMoveItem = element.parentElement.parentElement;
         selectedMoveItem.style.zIndex = 1;
         offsetY = selectedMoveItem.getBoundingClientRect().top;
         originalPosition = Math.ceil((selectedMoveItem.offsetTop - settingsMoveListTop - 4) / 76);
@@ -134,7 +144,6 @@ function dragMoveItem() {
             coordsInside = (settingsMoveListLength - 1) * 76;
         }
         let overlap = Math.ceil((coordsInside - 38) / 76);
-        console.log(coordsInside, originalPosition, overlap);
         if (overlap !== originalPosition) {
             if (originalPosition < overlap) overlap++;
             settingsMoveList.insertBefore(selectedMoveItem, settingsMoveList.children[overlap]);
@@ -168,12 +177,30 @@ function setRunning(shouldRun) {
                 settingsMoveList.scrollBy(0, 10);
             }
             dragMoveItem();
-
         }, 10);
     } else {
         clearInterval(timer);
         timer = null;
     }
+}
+
+async function AddMove() {
+    const res = await fetch('/api/moves/addMove', {
+        method: 'POST',
+        headers: {"Content-Type": "application/json"},
+    });
+
+    if (!res.ok) {
+        throw new Error("Failed to load move.");
+        return;
+    }
+    
+    data = await res.json();
+    moves.push(data);
+
+    showMoveSet();
+    
+    settingsMoveList.scrollTop = settingsMoveList.scrollHeight;
 }
 
 window.addEventListener("resize", (event) => {

@@ -55,7 +55,7 @@ function changeBeatableMoves() {
 }
 
 async function nextCPUMove() {
-    const res = await fetch('/api/generateCPUMove', {
+    const res = await fetch('/api/moves/generateCPUMove', {
         method: 'POST',
         headers: {"Content-Type": "application/json"},
     });
@@ -100,7 +100,7 @@ function changeCPUMove(data, key) {
 }
 
 window.addEventListener('beforeunload', (event) => {
-    fetch("/api/removeCPUMove", {
+    fetch("/api/moves/removeCPUMove", {
         method: 'POST',
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({move: cpuMove}),
