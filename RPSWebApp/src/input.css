@@ -55,10 +55,12 @@
         height: calc(100vh - 96px);
     }
 
-    @media (max-width: 1300px) {
+    @media (max-height: 700px) {
         .player {
             font-size: 2rem;
-            height: 600px;
+            min-height: calc(100vh - 96px);
+            height: stretch;
+            max-height: 600px;
         }
     }
     
