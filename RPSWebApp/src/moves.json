@@ -1,7 +1,4 @@
 ﻿[
-  { "name": "rock", "icon": "&#129704;" },
-  { "name": "paper", "icon": "&#128196;" },
-  { "name": "scissors", "icon": "&#9986;&#65039;" },
   { "name": "lizard", "icon": "&#129422;" },
   { "name": "spock", "icon": "&#128406;" },
   { "name": "fire", "icon": "&#128293;" },

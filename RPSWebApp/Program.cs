@@ -70,6 +70,8 @@ app.MapPost("/api/moves/addMove", () =>
     }
 
     var validMoves = presetMoves.Except(moves).ToList();
+    Console.WriteLine(moves.First());
+    Console.WriteLine(moves.Last());
     Dictionary<string, string> randomMove;
     if (validMoves.Any())
     {
@@ -83,6 +85,14 @@ app.MapPost("/api/moves/addMove", () =>
     moves.Add(randomMove);
     
     return Results.Ok(randomMove);
+});
+
+app.MapPost("/api/moves/removeMove", (RemoveMove req) =>
+{
+    string move = req.Move;
+    if (!moves.Any(m => m["name"] == move)) return Results.BadRequest();
+    moves.RemoveAll(m => m["name"] == move);
+    return Results.Ok();
 });
 
 app.MapPost("api/play", (PlayRequest req) =>
@@ -114,5 +124,6 @@ app.MapPost("api/play", (PlayRequest req) =>
 
 app.Run();
 
+record RemoveMove(string Move);
 record PlayRequest(int PlayerMove, string CPUMove);
 record RemoveCPUMove(string Move);

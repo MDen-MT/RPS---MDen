@@ -7,19 +7,22 @@ let settingsMoveListBottom = settingsMoveList.getBoundingClientRect().bottom;
 
 function toggleSettingMenu() {
     if (showingSettings) {
-        changeBeatableMoves();
-        
-        document.getElementsByClassName("game").item(0).style.display = "flex";
-        document.getElementsByClassName("settings").item(0).style.display = "none";
-        document.getElementById("settings-button").innerText = "Add Moves";
+        if (moves.length % 2 !== 1) {
+            alert("Can't have even count of moves.\nAdd or remove move.");
+        } else {
+            changeBeatableMoves();
+
+            document.getElementsByClassName("game").item(0).style.display = "flex";
+            document.getElementsByClassName("settings").item(0).style.display = "none";
+            document.getElementById("settings-button").innerText = "Add Moves";
+            showingSettings = !showingSettings;
+        }
     } else {
         document.getElementsByClassName("game").item(0).style.display = "none";
         document.getElementsByClassName("settings").item(0).style.display = "flex";
         document.getElementById("settings-button").innerText = "Return to the Game";
+        showingSettings = !showingSettings;
     }
-    showingSettings = !showingSettings;
-    settingsMoveListTop = settingsMoveList.getBoundingClientRect().top;
-    settingsMoveListBottom = settingsMoveList.getBoundingClientRect().bottom;
 }
 
 function showMoveSet() {
@@ -49,7 +52,13 @@ function showMoveSet() {
 
         let itemControls = document.createElement('div');
         itemControls.classList.add('item-controls');
-        
+
+        let addMoveButton = document.createElement('button');
+        addMoveButton.classList.add('remove-move');
+        addMoveButton.innerText = "-";
+        addMoveButton.setAttribute("onclick", "removeMove(this)");
+        itemControls.appendChild(addMoveButton);
+
         let grip = document.createElementNS("http://www.w3.org/2000/svg", "svg");
         grip.setAttribute('width', '32');
         grip.setAttribute('height', '32');
@@ -69,9 +78,7 @@ function showMoveSet() {
         settingsMoveList.appendChild(moveItem);
     }
 
-    settingsMoveListTop = settingsMoveList.getBoundingClientRect().top;
-    settingsMoveListBottom = settingsMoveList.getBoundingClientRect().bottom;
-    settingsMoveListLength = settingsMoveList.children.length;
+    updateSettingsMoveList();
 }
 
 let selectedMoveItem;
@@ -184,7 +191,7 @@ function setRunning(shouldRun) {
     }
 }
 
-async function AddMove() {
+async function addMove() {
     const res = await fetch('/api/moves/addMove', {
         method: 'POST',
         headers: {"Content-Type": "application/json"},
@@ -194,16 +201,46 @@ async function AddMove() {
         throw new Error("Failed to load move.");
         return;
     }
-    
+
     data = await res.json();
     moves.push(data);
 
     showMoveSet();
-    
+
     settingsMoveList.scrollTop = settingsMoveList.scrollHeight;
 }
 
-window.addEventListener("resize", (event) => {
+async function removeMove(button) {
+    if (moves.length <= 3) {
+        alert("Can't have less than 3 moves!");
+    } else {
+        let move = button.parentElement.parentElement;
+        let name = move.querySelector(".move-item-name").innerText
+        console.log("move", move);
+        const res = await fetch('/api/moves/removeMove', {
+            method: 'POST',
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({move: name}),
+        });
+
+        if (!res.ok) {
+            throw new Error("Failed to remove move.");
+            return;
+        }
+
+        move.remove();
+        moves = moves.filter(item => Object.values(item)[0] !== name);
+
+        showMoveSet();
+    }
+}
+
+function updateSettingsMoveList() {
+    settingsMoveListLength = settingsMoveList.children.length;
     settingsMoveListTop = settingsMoveList.getBoundingClientRect().top;
     settingsMoveListBottom = settingsMoveList.getBoundingClientRect().bottom;
+}
+
+window.addEventListener("resize", (event) => {
+    updateSettingsMoveList();
 })
